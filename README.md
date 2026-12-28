@@ -1,6 +1,6 @@
-# LocalBlur — 100% Local Screenshot Blur & Redact Tool
+# RedactShot — 100% Browser-Local Screenshot Blur & Redaction Tool
 
-Live demo: https://local-screenshot-blur.pages.dev
+Live app: https://redact-screenshot.pages.dev
 
 A zero-dependency, single-file browser utility to blur, pixelate, or permanently black out sensitive information in screenshots and strip EXIF metadata — **100% locally in your browser with zero uploads**.
 
