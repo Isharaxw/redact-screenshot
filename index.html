@@ -57,7 +57,7 @@
             "name": "How can I prove my screenshots are never uploaded to a server?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Open your browser Developer Tools (F12 or Cmd+Option+I), switch to the Network tab, and paste, redact, copy, or download any image. You will see zero outgoing network requests and zero bytes uploaded. All image manipulation runs strictly inside your browser's local HTML5 Canvas memory, and the full source code is publicly inspectable on GitHub."
+              "text": "Open your browser Developer Tools (F12 or Cmd+Option+I), switch to the Network tab, and paste, redact, copy, or download any image. You will see zero image upload requests and zero image bytes leave your device. All image manipulation runs strictly inside your browser's local HTML5 Canvas memory (only a single cookie-free pageview beacon fires on initial load), and the full source code is publicly inspectable on GitHub."
             }
           },
           {
@@ -65,7 +65,7 @@
             "name": "Does this screenshot redaction tool work completely offline?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. The entire application is a single self-contained HTML file with zero external scripts, zero third-party fonts, and zero API calls. Once the page loads, you can disconnect Wi-Fi or switch on Airplane Mode and continue pasting, redacting, and exporting screenshots without interruption."
+              "text": "Yes. All redaction, blurring, pixelation, and EXIF stripping run 100% locally in your browser with zero image API calls or external processing dependencies. Once the page loads, you can disconnect Wi-Fi or switch on Airplane Mode and continue pasting, redacting, and exporting screenshots without interruption."
             }
           },
           {
@@ -1056,7 +1056,7 @@
             </div>
             <div class="status-right">
               <span class="status-chip exif-ok" id="exifStatus">&#10003; Clean export: EXIF &amp; GPS stripped</span>
-              <span class="status-chip">0 network requests</span>
+              <span class="status-chip">0 image uploads</span>
             </div>
           </div>
         </div>
@@ -1202,12 +1202,12 @@
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>How can I prove my screenshots are never uploaded to a server?</summary>
-            <p>Open your browser Developer Tools (<span class="kbd">F12</span> or <span class="kbd">⌘+Option+I</span>), switch to the <strong>Network</strong> tab, and paste, redact, copy, or download any image. You will see zero outgoing network requests and zero bytes uploaded. All image manipulation runs strictly inside your browser's local HTML5 Canvas memory, and the full source code is publicly inspectable on GitHub.</p>
+            <p>Open your browser Developer Tools (<span class="kbd">F12</span> or <span class="kbd">⌘+Option+I</span>), switch to the <strong>Network</strong> tab, and paste, redact, copy, or download any image. You will see zero image upload requests and zero image bytes leave your device. All image manipulation runs strictly inside your browser's local HTML5 Canvas memory (only a single cookie-free pageview beacon fires on initial load), and the full source code is publicly inspectable on GitHub.</p>
           </details>
 
           <details class="faq-item">
             <summary>Does this screenshot redaction tool work completely offline?</summary>
-            <p>Yes. The entire application is a single self-contained HTML file with zero external scripts, zero third-party fonts, and zero API calls. Once the page loads, you can disconnect Wi-Fi or switch on Airplane Mode and continue pasting, redacting, and exporting screenshots without interruption.</p>
+            <p>Yes. All redaction, blurring, pixelation, and EXIF stripping run 100% locally in your browser with zero image API calls or external processing dependencies. Once the page loads, you can disconnect Wi-Fi or switch on Airplane Mode and continue pasting, redacting, and exporting screenshots without interruption.</p>
           </details>
 
           <details class="faq-item">
@@ -1236,7 +1236,7 @@
         <div>
           <span class="footer-brand">RedactShot</span>
           <p style="margin:0;color:#94a3b8;max-width:440px;">
-            100% client-side screenshot blur, pixelation, solid redaction, and EXIF stripping. Zero analytics, zero cookies, zero uploads — runs purely in your browser and even works offline.
+            100% client-side screenshot blur, pixelation, solid redaction, and EXIF stripping. Privacy-first cookie-free analytics, zero cookies, zero image uploads — runs purely in your browser and even works offline.
           </p>
         </div>
         <div class="footer-col">
@@ -1909,5 +1909,6 @@
       loadDemoScreenshot();
     })();
   </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "54747986389b462f8e48555bae9fbe45"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
