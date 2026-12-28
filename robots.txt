@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://local-screenshot-blur.pages.dev/sitemap.xml
+Sitemap: https://redact-screenshot.pages.dev/sitemap.xml
