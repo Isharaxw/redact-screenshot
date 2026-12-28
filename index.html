@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Screenshot Blur &amp; Redact Tool — 100% Private, Zero Uploads</title>
+  <meta name="description" content="Blur, pixelate, or permanently black out sensitive info in screenshots 100% locally in your browser. Paste (Ctrl+V), drag to redact, strip EXIF metadata, and copy instantly. Zero uploads." />
+  <meta name="keywords" content="blur screenshot online, redact screenshot locally, pixelate image privacy, black out sensitive info, strip exif screenshot, offline image censor tool" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://local-screenshot-blur.pages.dev/" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LocalBlur" />
+  <meta property="og:title" content="Blur &amp; Redact Sensitive Info in Screenshots (100% Local)" />
+  <meta property="og:description" content="Paste (Ctrl+V) → Drag to Redact → Copy. Blur, pixelate, solid black out &amp; strip EXIF metadata entirely in your browser with zero uploads." />
+  <meta property="og:url" content="https://local-screenshot-blur.pages.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Blur &amp; Redact Sensitive Info in Screenshots (100% Local)" />
+  <meta name="twitter:description" content="100% client-side screenshot redaction. Zero uploads, works offline, strips EXIF metadata automatically." />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- Inline SVG Favicon (zero external requests) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='12' y='16' width='40' height='32' rx='6' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Crect x='18' y='24' width='28' height='7' rx='2' fill='%2310b981'/%3E%3Crect x='18' y='35' width='18' height='6' rx='2' fill='%2394a3b8'/%3E%3C/svg%3E" />
+
+  <!-- Structured Data: WebApplication + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "LocalBlur — Local Screenshot Blur & Redact Tool",
+        "url": "https://local-screenshot-blur.pages.dev/",
+        "description": "Free 100% browser-local screenshot redaction tool to blur, pixelate, or permanently black out sensitive information and strip EXIF metadata with zero server uploads.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires HTML5 Canvas and JavaScript",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "100% local HTML5 Canvas processing with zero uploads",
+          "Gaussian blur, pixelate mosaic, and irreversible solid black out",
+          "Instant Ctrl+V paste and Ctrl+C clipboard copy",
+          "Automatic EXIF, GPS, and metadata stripping on export",
+          "Full offline support after page load"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can I prove my screenshots are never uploaded to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open your browser Developer Tools (F12 or Cmd+Option+I), switch to the Network tab, and paste, redact, copy, or download any image. You will see zero outgoing network requests and zero bytes uploaded. All image manipulation runs strictly inside your browser's local HTML5 Canvas memory, and the full source code is publicly inspectable on GitHub."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this screenshot redaction tool work completely offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The entire application is a single self-contained HTML file with zero external scripts, zero third-party fonts, and zero API calls. Once the page loads, you can disconnect Wi-Fi or switch on Airplane Mode and continue pasting, redacting, and exporting screenshots without interruption."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it automatically strip EXIF and screenshot metadata?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every copied or downloaded image is freshly re-encoded from raw Canvas pixel data via HTMLCanvasElement.toBlob(). This process permanently discards EXIF headers, GPS coordinates, camera or device tags, color profiles, and PNG text metadata chunks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Gaussian blur or pixelation safe for hiding passwords and API keys?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Academic and security research (including tools like Depix and AI deconvolution models) has shown that blurred or lightly pixelated text can sometimes be partially reconstructed when the font and character set are known. Always use Solid Black Out for API keys, passwords, credit card numbers, personal IDs, and legal or financial secrets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which image formats and keyboard shortcuts are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can paste screenshots directly from your clipboard (Ctrl+V or Cmd+V) or upload PNG, JPEG, WebP, and GIF files via drag-and-drop. Use keys 1, 2, and 3 to switch between Blur, Pixelate, and Black Out, Ctrl+Z / Cmd+Z to undo, and Ctrl+C / Cmd+C to copy the redacted PNG back to your clipboard."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .logo:hover {
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--text);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .nav-link-exif {
+      color: var(--emerald);
+    }
+
+    .nav-link-exif:hover {
+      background: var(--emerald-soft);
+      color: #047857;
+    }
+
+    /* Hero + Workbench */
+    .hero-section {
+      padding: 28px 0 44px;
+    }
+
+    .hero-head {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 22px;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .privacy-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      vertical-align: baseline;
+    }
+
+    /* Workbench Card */
+    .workbench {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn[data-mode="blackout"].active {
+      color: #0f172a;
+    }
+
+    .slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 96px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      min-width: 30px;
+      text-align: right;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    .swatch-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .swatch-wrap.visible {
+      display: inline-flex;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px #bfdbfe;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    /* Canvas Stage */
+    .stage-wrap {
+      position: relative;
+      background-color: #e2e8f0;
+      background-image:
+        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 430px;
+      transition: background-color 0.15s ease;
+    }
+
+    .stage-wrap.drag-over {
+      outline: 3px dashed var(--primary);
+      outline-offset: -10px;
+      background-color: #dbeafe;
+    }
+
+    .demo-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      font-size: 0.83rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.25s ease;
+    }
+
+    .demo-hint.hidden {
+      display: none;
+    }
+
+    .canvas-shell {
+      position: relative;
+      max-width: 100%;
+      line-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    #editorCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-left, .status-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .status-chip.exif-ok {
+      color: var(--emerald);
+    }
+
+    .status-chip.exif-warn {
+      color: var(--amber);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Content Sections */
+    .content-section {
+      padding: 52px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .content-section.alt-bg {
+      background: var(--surface);
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 26px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-lead {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.93rem;
+    }
+
+    thead th {
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-weight: 700;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-muted);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody td:first-child {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-ok {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge-safe {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .security-callout {
+      margin-top: 18px;
+      padding: 14px 18px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid #d97706;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: #78350f;
+    }
+
+    .security-callout strong {
+      color: #451a03;
+    }
+
+    /* 3-Step Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Use Cases */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .case-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .case-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .case-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .case-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* EXIF highlight banner */
+    .exif-box {
+      margin-top: 22px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .exif-box h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: #065f46;
+    }
+
+    .exif-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #047857;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    details.faq-item[open] {
+      border-color: var(--border-strong);
+    }
+
+    details.faq-item summary {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-item p {
+      margin: 12px 0 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 40px 0 32px;
+      font-size: 0.9rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .footer-brand {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 10px;
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .footer-links a {
+      color: #94a3b8;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #1e293b;
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #94a3b8;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 820px) {
+      .steps-grid,
+      .cases-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        padding: 10px 12px;
+      }
+
+      .stage-wrap {
+        padding: 12px;
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#workbench">
+        <span class="logo-badge" aria-hidden="true">LB</span>
+        <span>LocalBlur</span>
+      </a>
+      <nav class="header-nav" aria-label="Tool modes">
+        <button type="button" class="nav-link active" data-nav-mode="blur">Blur Info</button>
+        <button type="button" class="nav-link" data-nav-mode="pixelate">Pixelate</button>
+        <button type="button" class="nav-link" data-nav-mode="blackout">Black Out</button>
+        <a class="nav-link nav-link-exif" href="#strip-exif" id="navStripExif">Strip EXIF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Above-the-Fold Workbench -->
+    <section class="hero-section" id="workbench">
+      <div class="container">
+        <div class="hero-head">
+          <div class="privacy-pill">
+            <span class="privacy-dot" aria-hidden="true"></span>
+            <span>100% Browser-Local · Zero Server Uploads · Works Offline</span>
+          </div>
+          <h1>Blur &amp; Redact Sensitive Info in Screenshots (100% Local)</h1>
+          <p class="hero-subtitle">
+            Paste (<span class="kbd" id="kbdPaste">Ctrl+V</span>) &rarr; Drag to Redact &rarr; Copy (<span class="kbd" id="kbdCopy">Ctrl+C</span>). Zero uploads.
+          </p>
+        </div>
+
+        <div class="workbench">
+          <!-- Toolbar -->
+          <div class="toolbar" role="toolbar" aria-label="Redaction controls">
+            <div class="toolbar-group">
+              <div class="segmented" role="radiogroup" aria-label="Redaction mode">
+                <button type="button" class="mode-btn active" data-mode="blur" aria-pressed="true" title="Gaussian Blur (Shortcut: 1)">
+                  Blur
+                </button>
+                <button type="button" class="mode-btn" data-mode="pixelate" aria-pressed="false" title="Pixelate Mosaic (Shortcut: 2)">
+                  Pixelate
+                </button>
+                <button type="button" class="mode-btn" data-mode="blackout" aria-pressed="false" title="Irreversible Solid Black Out (Shortcut: 3)">
+                  Black Out
+                </button>
+              </div>
+
+              <label class="slider-wrap" id="intensityWrap" for="intensityRange">
+                <span id="intensityLabel">Strength</span>
+                <input type="range" id="intensityRange" min="6" max="36" value="16" />
+                <span class="slider-val" id="intensityVal">16px</span>
+              </label>
+
+              <div class="swatch-wrap" id="swatchWrap" aria-label="Solid fill color">
+                <span>Fill</span>
+                <button type="button" class="swatch active" data-color="#000000" style="background:#000000" title="Pure Black"></button>
+                <button type="button" class="swatch" data-color="#0f172a" style="background:#0f172a" title="Deep Slate"></button>
+                <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                <button type="button" class="swatch" data-color="#dc2626" style="background:#dc2626" title="Red"></button>
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <input type="file" id="fileInput" accept="image/*" hidden />
+              <button type="button" class="btn" id="uploadBtn" title="Open an image from disk">Upload</button>
+              <button type="button" class="btn" id="undoBtn" disabled title="Undo last redaction (Ctrl+Z)">Undo</button>
+              <button type="button" class="btn btn-danger-ghost" id="clearBtn" disabled title="Remove all redactions on current image">Clear</button>
+              <button type="button" class="btn" id="demoBtn" title="Load built-in demo screenshot">Demo</button>
+              <button type="button" class="btn btn-primary" id="copyBtn" title="Copy redacted PNG to clipboard (Ctrl+C)">Copy PNG</button>
+              <button type="button" class="btn btn-emerald" id="downloadBtn" title="Download redacted PNG with all EXIF metadata stripped">Download</button>
+            </div>
+          </div>
+
+          <!-- Canvas Stage -->
+          <div class="stage-wrap" id="dropZone">
+            <div class="demo-hint" id="demoHint">
+              Try it now: drag over the fake email, phone, balance, or API key below — or paste your own screenshot
+            </div>
+            <div class="canvas-shell">
+              <canvas id="editorCanvas" width="1200" height="720" aria-label="Screenshot redaction canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <div class="status-left">
+              <span class="status-chip" id="dimStatus">1200 &times; 720 px (Sample)</span>
+              <span class="status-chip" id="regionStatus">0 redactions</span>
+            </div>
+            <div class="status-right">
+              <span class="status-chip exif-ok" id="exifStatus">&#10003; Clean export: EXIF &amp; GPS stripped</span>
+              <span class="status-chip">0 network requests</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Security Comparison Table -->
+    <section class="content-section alt-bg" id="comparison">
+      <div class="container">
+        <div class="section-head">
+          <h2>Blur vs. Pixelate vs. Solid Redact</h2>
+          <p class="section-lead">
+            Not all redaction methods provide the same level of privacy protection. Compare security, reversibility risk, and visual polish before sharing sensitive screenshots.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Security Level</th>
+                <th>Visual Polish</th>
+                <th>Reversibility Risk</th>
+                <th>Best Use Cases</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Gaussian Blur</td>
+                <td><span class="badge badge-warn">Low – Medium</span></td>
+                <td>High (soft, clean UI look)</td>
+                <td>Moderate — deconvolution &amp; AI models can sometimes infer blurred text or digits</td>
+                <td>Background clutter, avatars, non-critical UI labels in blog posts &amp; SaaS tutorials</td>
+              </tr>
+              <tr>
+                <td>Pixelate (Mosaic)</td>
+                <td><span class="badge badge-ok">Medium</span></td>
+                <td>Medium (classic censor look)</td>
+                <td>Low-to-moderate — small block sizes can be attacked (e.g., Depix) on uniform fonts</td>
+                <td>Faces, usernames, rough chart labels, general screenshots (use large block size &ge; 20px)</td>
+              </tr>
+              <tr>
+                <td>Solid Black Out</td>
+                <td><span class="badge badge-safe">Maximum (Irreversible)</span></td>
+                <td>Clean &amp; unmistakable</td>
+                <td><strong>Zero</strong> — original RGB pixel values are permanently overwritten</td>
+                <td>API keys, passwords, credit cards, emails, phone numbers, legal/financial documents</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="security-callout" role="note">
+          <strong>Security tip:</strong> Blur is visually subtle, but mathematically it averages neighboring pixels and can leak information if the radius is too small. Whenever you redact credentials, tokens, account numbers, or PII, choose <strong>Black Out</strong> so zero original pixel data remains in the exported file.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 3-Step Fast Workflow -->
+    <section class="content-section" id="how-to">
+      <div class="container">
+        <div class="section-head">
+          <h2>How to Redact in 5 Seconds</h2>
+          <p class="section-lead">
+            No sign-up, no watermarks, and no waiting for cloud uploads. Everything stays inside your browser tab from paste to export.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card">
+            <div class="step-num">1</div>
+            <h3>Ctrl+V Paste (or Drop)</h3>
+            <p>Take any screenshot with your OS shortcut and press <span class="kbd">Ctrl+V</span> / <span class="kbd">⌘+V</span> right on this page, or drag and drop a PNG, JPG, or WebP file onto the canvas.</p>
+          </li>
+          <li class="step-card">
+            <div class="step-num">2</div>
+            <h3>Drag to Censor</h3>
+            <p>Choose <strong>Blur</strong> (<span class="kbd">1</span>), <strong>Pixelate</strong> (<span class="kbd">2</span>), or <strong>Black Out</strong> (<span class="kbd">3</span>), adjust strength if needed, and drag rectangles over every sensitive area.</p>
+          </li>
+          <li class="step-card">
+            <div class="step-num">3</div>
+            <h3>Ctrl+C Copy (or Download)</h3>
+            <p>Press <span class="kbd">Ctrl+C</span> / <span class="kbd">⌘+C</span> to copy the clean, EXIF-stripped PNG straight to your clipboard, or click <strong>Download</strong> to save it locally.</p>
+          </li>
+        </ol>
+
+        <div class="exif-box" id="strip-exif">
+          <div>
+            <h3>Automatic EXIF &amp; Metadata Stripping Built In</h3>
+            <p>Even if you don't draw a single box, pasting or uploading a photo and clicking <strong>Copy PNG</strong> or <strong>Download</strong> re-encodes fresh raw pixels—removing EXIF, GPS location, camera model, and PNG metadata chunks.</p>
+          </div>
+          <button type="button" class="btn btn-emerald" id="exifActionBtn">Upload Photo to Strip EXIF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Use Cases -->
+    <section class="content-section alt-bg" id="use-cases">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for Everyday Privacy</h2>
+          <p class="section-lead">
+            Designed for teams and individuals who share screenshots daily and refuse to send confidential images to third-party servers.
+          </p>
+        </div>
+
+        <div class="cases-grid">
+          <article class="case-card">
+            <span class="case-tag">Documentation</span>
+            <h3>SaaS Tutorials &amp; Help Docs</h3>
+            <p>Quickly blur customer emails, workspace IDs, and internal URLs before publishing product walkthroughs, changelogs, or Notion guides.</p>
+          </article>
+          <article class="case-card">
+            <span class="case-tag">Support</span>
+            <h3>Customer Support Tickets</h3>
+            <p>Redact phone numbers, street addresses, and billing references before attaching customer screenshots to Jira, Linear, Zendesk, or Slack.</p>
+          </article>
+          <article class="case-card">
+            <span class="case-tag">Finance</span>
+            <h3>Revenue &amp; Finance Screenshots</h3>
+            <p>Hide account balances, bank digits, tax IDs, and client names on Stripe dashboards or invoices before sharing milestones publicly.</p>
+          </article>
+          <article class="case-card">
+            <span class="case-tag">Engineering</span>
+            <h3>Developer Logs &amp; API Keys</h3>
+            <p>Permanently black out API tokens, Bearer headers, database hosts, and internal IP addresses before filing GitHub issues.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: FAQ -->
+    <section class="content-section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+          <p class="section-lead">
+            Clear, verifiable answers about how LocalBlur protects your screenshots and metadata.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How can I prove my screenshots are never uploaded to a server?</summary>
+            <p>Open your browser Developer Tools (<span class="kbd">F12</span> or <span class="kbd">⌘+Option+I</span>), switch to the <strong>Network</strong> tab, and paste, redact, copy, or download any image. You will see zero outgoing network requests and zero bytes uploaded. All image manipulation runs strictly inside your browser's local HTML5 Canvas memory, and the full source code is publicly inspectable on GitHub.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does this screenshot redaction tool work completely offline?</summary>
+            <p>Yes. The entire application is a single self-contained HTML file with zero external scripts, zero third-party fonts, and zero API calls. Once the page loads, you can disconnect Wi-Fi or switch on Airplane Mode and continue pasting, redacting, and exporting screenshots without interruption.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does it automatically strip EXIF and screenshot metadata?</summary>
+            <p>Yes. Every copied or downloaded image is freshly re-encoded from raw Canvas pixel data via <code style="font-family:var(--font-mono)">HTMLCanvasElement.toBlob()</code>. This process permanently discards EXIF headers, GPS coordinates, camera or device tags, color profiles, and PNG text metadata chunks.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is Gaussian blur or pixelation safe for hiding passwords and API keys?</summary>
+            <p>No. Academic and security research (including tools like Depix and AI deconvolution models) has shown that blurred or lightly pixelated text can sometimes be partially reconstructed when the font and character set are known. Always use <strong>Solid Black Out</strong> for API keys, passwords, credit card numbers, personal IDs, and legal or financial secrets.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Which image formats and keyboard shortcuts are supported?</summary>
+            <p>You can paste screenshots directly from your clipboard (<span class="kbd">Ctrl+V</span> or <span class="kbd">⌘+V</span>) or upload PNG, JPEG, WebP, and GIF files via drag-and-drop. Use keys <span class="kbd">1</span>, <span class="kbd">2</span>, and <span class="kbd">3</span> to switch between Blur, Pixelate, and Black Out, <span class="kbd">Ctrl+Z</span> / <span class="kbd">⌘+Z</span> to undo, and <span class="kbd">Ctrl+C</span> / <span class="kbd">⌘+C</span> to copy the redacted PNG back to your clipboard.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span class="footer-brand">LocalBlur</span>
+          <p style="margin:0;color:#94a3b8;max-width:440px;">
+            100% client-side screenshot blur, pixelation, solid redaction, and EXIF stripping. Zero analytics, zero cookies, zero uploads — runs purely in your browser and even works offline.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Tools</h4>
+          <ul class="footer-links">
+            <li><a href="#workbench" data-footer-mode="blur">Blur Screenshot Info</a></li>
+            <li><a href="#workbench" data-footer-mode="pixelate">Pixelate / Mosaic Tool</a></li>
+            <li><a href="#workbench" data-footer-mode="blackout">Solid Black Out Redactor</a></li>
+            <li><a href="#strip-exif">Strip EXIF Metadata</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Open Source &amp; Contact</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/Isharaxw/local-screenshot-blur" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/Isharaxw/local-screenshot-blur/issues" target="_blank" rel="noopener noreferrer">Report an Issue / Feedback</a></li>
+            <li><a href="#faq">Verify Zero-Upload Privacy</a></li>
+            <li><a href="mailto:hello@local-screenshot-blur.pages.dev">hello@local-screenshot-blur.pages.dev</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 LocalBlur · Runs 100% locally via HTML5 Canvas</span>
+        <span>Open-source static single-file utility · Hosted on Cloudflare Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('editorCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const dropZone = document.getElementById('dropZone');
+      const demoHint = document.getElementById('demoHint');
+      const fileInput = document.getElementById('fileInput');
+      const intensityRange = document.getElementById('intensityRange');
+      const intensityLabel = document.getElementById('intensityLabel');
+      const intensityVal = document.getElementById('intensityVal');
+      const intensityWrap = document.getElementById('intensityWrap');
+      const swatchWrap = document.getElementById('swatchWrap');
+      const dimStatus = document.getElementById('dimStatus');
+      const regionStatus = document.getElementById('regionStatus');
+      const exifStatus = document.getElementById('exifStatus');
+      const undoBtn = document.getElementById('undoBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const demoBtn = document.getElementById('demoBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const exifActionBtn = document.getElementById('exifActionBtn');
+      const toastEl = document.getElementById('toast');
+
+      // Detect macOS shortcut labels
+      const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+      if (isMac) {
+        document.getElementById('kbdPaste').textContent = '⌘+V';
+        document.getElementById('kbdCopy').textContent = '⌘+C';
+      }
+
+      // Offscreen source image canvas (keeps pristine unredacted pixels)
+      const sourceCanvas = document.createElement('canvas');
+      const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+
+      // Reusable temp canvases for blur/pixelate
+      const tempCanvas = document.createElement('canvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      const smallCanvas = document.createElement('canvas');
+      const smallCtx = smallCanvas.getContext('2d');
+
+      const state = {
+        mode: 'blur',          // 'blur' | 'pixelate' | 'blackout'
+        intensity: 16,         // px blur radius or pixel block size
+        solidColor: '#000000',
+        regions: [],           // { x, y, w, h, mode, intensity, color }
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        currentRect: null,
+        isDemo: true,
+        sourceName: 'screenshot',
+        metadataNote: 'Clean export: EXIF & GPS stripped'
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // Generate a crisp, realistic mock SaaS dashboard screenshot with fake sensitive data
+      function loadDemoScreenshot() {
+        const W = 1200;
+        const H = 720;
+        sourceCanvas.width = W;
+        sourceCanvas.height = H;
+        canvas.width = W;
+        canvas.height = H;
+
+        const c = sourceCtx;
+        // Background
+        c.fillStyle = '#f8fafc';
+        c.fillRect(0, 0, W, H);
+
+        // Window chrome
+        c.fillStyle = '#0f172a';
+        c.fillRect(0, 0, W, 52);
+        const dots = ['#ef4444', '#f59e0b', '#10b981'];
+        dots.forEach((col, i) => {
+          c.fillStyle = col;
+          c.beginPath();
+          c.arc(28 + i * 22, 26, 6.5, 0, Math.PI * 2);
+          c.fill();
+        });
+        c.fillStyle = '#94a3b8';
+        c.font = '600 14px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Acme Cloud Console — Billing & API Settings (Sample Screenshot)', 110, 31);
+
+        // Left sidebar
+        c.fillStyle = '#1e293b';
+        c.fillRect(0, 52, 230, H - 52);
+        const navItems = ['Overview', 'Billing & Payouts', 'API Keys & Webhooks', 'Team Members', 'Audit Logs'];
+        navItems.forEach((item, idx) => {
+          const y = 86 + idx * 46;
+          if (idx === 1) {
+            c.fillStyle = '#2563eb';
+            roundRect(c, 16, y - 24, 198, 36, 8);
+            c.fill();
+            c.fillStyle = '#ffffff';
+          } else {
+            c.fillStyle = '#94a3b8';
+          }
+          c.font = '600 15px -apple-system, BlinkMacSystemFont, sans-serif';
+          c.fillText(item, 32, y);
+        });
+
+        // Main heading
+        c.fillStyle = '#0f172a';
+        c.font = '700 26px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Account Overview & Credentials', 270, 108);
+        c.fillStyle = '#64748b';
+        c.font = '400 15px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Demo data below — drag your mouse over any sensitive field to test redaction.', 270, 134);
+
+        // Top KPI cards
+        drawCard(c, 270, 160, 420, 138);
+        c.fillStyle = '#64748b';
+        c.font = '600 14px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('AVAILABLE ACCOUNT BALANCE', 296, 194);
+        c.fillStyle = '#059669';
+        c.font = '800 38px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('$148,920.50 USD', 296, 244);
+        c.fillStyle = '#475569';
+        c.font = '500 14px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Next payout: Bank •••• 8841  |  Invoice #INV-2026-08941', 296, 276);
+
+        drawCard(c, 714, 160, 446, 138);
+        c.fillStyle = '#64748b';
+        c.font = '600 14px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('ACCOUNT OWNER (PII)', 740, 194);
+        c.fillStyle = '#0f172a';
+        c.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Alex Morgan  (Enterprise Admin)', 740, 228);
+        c.fillStyle = '#2563eb';
+        c.font = '600 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+        c.fillText('alex.morgan@acme-corp.example', 740, 256);
+        c.fillStyle = '#334155';
+        c.fillText('+1 (555) 019-4827   ·   IP: 203.0.113.42', 740, 282);
+
+        // API Keys card
+        drawCard(c, 270, 322, 890, 178);
+        c.fillStyle = '#0f172a';
+        c.font = '700 18px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Production API Secret Key', 296, 360);
+        c.fillStyle = '#dc2626';
+        c.font = '600 13px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('RECOMMENDED: USE BLACK OUT FOR SECRETS', 845, 358);
+
+        c.fillStyle = '#0f172a';
+        roundRect(c, 296, 378, 838, 52, 8);
+        c.fill();
+        c.fillStyle = '#38bdf8';
+        c.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+        c.fillText('acme_demo_key_9f8a2c7d4e1b6a09c3f5e8d2', 316, 410);
+
+        c.fillStyle = '#475569';
+        c.font = '500 14px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Webhook Secret:  demo_sig_77c4e9b210af84d29a11e0c4f82b  ·  Card: 4242 •••• •••• 4242', 296, 466);
+
+        // Recent customer table card
+        drawCard(c, 270, 524, 890, 162);
+        c.fillStyle = '#0f172a';
+        c.font = '700 17px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.fillText('Recent Customer Support Tickets', 296, 558);
+
+        const rows = [
+          ['#TK-9041', 'sarah.chen@northwind.example', '+1 (555) 014-7731', '$2,450.00', 'Open'],
+          ['#TK-9042', 'david.kim@globex-io.example', '+44 20 7946 0958', '$8,120.00', 'Escalated']
+        ];
+        rows.forEach((r, idx) => {
+          const y = 602 + idx * 44;
+          c.fillStyle = idx % 2 === 0 ? '#f8fafc' : '#ffffff';
+          c.fillRect(296, y - 24, 838, 36);
+          c.fillStyle = '#0f172a';
+          c.font = '600 14px ui-monospace, SFMono-Regular, Menlo, monospace';
+          c.fillText(r[0], 308, y);
+          c.fillStyle = '#1e40af';
+          c.fillText(r[1], 418, y);
+          c.fillStyle = '#334155';
+          c.fillText(r[2], 710, y);
+          c.fillStyle = '#059669';
+          c.fillText(r[3], 920, y);
+          c.fillStyle = '#b45309';
+          c.font = '700 13px -apple-system, BlinkMacSystemFont, sans-serif';
+          c.fillText(r[4], 1045, y);
+        });
+
+        state.isDemo = true;
+        state.sourceName = 'redacted-demo';
+        state.regions = [];
+        state.metadataNote = 'Clean export: EXIF & GPS stripped';
+        demoHint.classList.remove('hidden');
+        render();
+        updateStatusBar();
+      }
+
+      function drawCard(c, x, y, w, h) {
+        c.fillStyle = '#ffffff';
+        roundRect(c, x, y, w, h, 12);
+        c.fill();
+        c.strokeStyle = '#e2e8f0';
+        c.lineWidth = 1.5;
+        c.stroke();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // Inspect uploaded binary buffer for EXIF / PNG metadata markers (100% local)
+      function inspectMetadata(arrayBuffer, mimeType) {
+        try {
+          const bytes = new Uint8Array(arrayBuffer);
+          // JPEG APP1 (0xFF 0xE1) EXIF marker
+          if (bytes.length > 4 && bytes[0] === 0xFF && bytes[1] === 0xD8) {
+            let offset = 2;
+            while (offset + 4 < bytes.length) {
+              if (bytes[offset] !== 0xFF) break;
+              const marker = bytes[offset + 1];
+              if (marker === 0xE1 || marker === 0xE2 || marker === 0xED) {
+                return { hasMeta: true, label: 'EXIF / APP metadata detected → will be stripped on export' };
+              }
+              if (marker === 0xDA) break;
+              const len = (bytes[offset + 2] << 8) | bytes[offset + 3];
+              if (len < 2) break;
+              offset += 2 + len;
+            }
+          }
+          // PNG tEXt / iTXt / zTXt / eXIf chunks
+          if (bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
+            let offset = 8;
+            while (offset + 8 < bytes.length) {
+              const len = ((bytes[offset] << 24) >>> 0) + (bytes[offset + 1] << 16) + (bytes[offset + 2] << 8) + bytes[offset + 3];
+              const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+              if (type === 'eXIf' || type === 'tEXt' || type === 'iTXt' || type === 'zTXt') {
+                return { hasMeta: true, label: 'PNG metadata (' + type + ') detected → will be stripped on export' };
+              }
+              if (type === 'IEND') break;
+              offset += 12 + len;
+            }
+          }
+        } catch (_) {
+          // Ignore parse errors
+        }
+        return { hasMeta: false, label: 'Clean export: EXIF & GPS stripped' };
+      }
+
+      function loadImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select or paste a valid image file.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const buffer = ev.target.result;
+          const metaInfo = inspectMetadata(buffer, file.type);
+          const blobUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(blobUrl);
+            sourceCanvas.width = img.naturalWidth;
+            sourceCanvas.height = img.naturalHeight;
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            sourceCtx.clearRect(0, 0, sourceCanvas.width, sourceCanvas.height);
+            sourceCtx.drawImage(img, 0, 0);
+
+            state.isDemo = false;
+            const baseName = (file.name || 'screenshot').replace(/\.[^.]+$/, '');
+            state.sourceName = baseName + '-redacted';
+            state.regions = [];
+            state.metadataNote = metaInfo.label;
+            exifStatus.className = 'status-chip ' + (metaInfo.hasMeta ? 'exif-warn' : 'exif-ok');
+            demoHint.classList.add('hidden');
+            render();
+            updateStatusBar();
+            showToast('Loaded locally (' + img.naturalWidth + '×' + img.naturalHeight + ') — 0 bytes uploaded');
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(blobUrl);
+            showToast('Could not decode image.');
+          };
+          img.src = blobUrl;
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // Render pristine source + all redaction regions + active drag selection
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(sourceCanvas, 0, 0);
+
+        for (const r of state.regions) {
+          applyRegion(r);
+        }
+
+        if (state.currentRect && state.currentRect.w > 2 && state.currentRect.h > 2) {
+          applyRegion({
+            ...state.currentRect,
+            mode: state.mode,
+            intensity: state.intensity,
+            color: state.solidColor
+          });
+          // Selection outline while dragging
+          ctx.save();
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = Math.max(2, canvas.width / 500);
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(state.currentRect.x, state.currentRect.y, state.currentRect.w, state.currentRect.h);
+          ctx.restore();
+        }
+      }
+
+      function applyRegion(r) {
+        const x = Math.max(0, Math.floor(r.x));
+        const y = Math.max(0, Math.floor(r.y));
+        const w = Math.min(canvas.width - x, Math.ceil(r.w));
+        const h = Math.min(canvas.height - y, Math.ceil(r.h));
+        if (w <= 0 || h <= 0) return;
+
+        if (r.mode === 'blackout') {
+          ctx.save();
+          ctx.fillStyle = r.color || '#000000';
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+          return;
+        }
+
+        if (r.mode === 'pixelate') {
+          const blockSize = Math.max(4, Math.round(r.intensity));
+          const sw = Math.max(1, Math.ceil(w / blockSize));
+          const sh = Math.max(1, Math.ceil(h / blockSize));
+          smallCanvas.width = sw;
+          smallCanvas.height = sh;
+          smallCtx.imageSmoothingEnabled = true;
+          smallCtx.clearRect(0, 0, sw, sh);
+          smallCtx.drawImage(canvas, x, y, w, h, 0, 0, sw, sh);
+
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(smallCanvas, 0, 0, sw, sh, x, y, w, h);
+          ctx.restore();
+          return;
+        }
+
+        // Gaussian blur with padded crop so edges never darken/fade
+        const radius = Math.max(2, Math.round(r.intensity));
+        const pad = radius * 2;
+        const sx = Math.max(0, x - pad);
+        const sy = Math.max(0, y - pad);
+        const ex = Math.min(canvas.width, x + w + pad);
+        const ey = Math.min(canvas.height, y + h + pad);
+        const pw = ex - sx;
+        const ph = ey - sy;
+
+        tempCanvas.width = pw;
+        tempCanvas.height = ph;
+        tempCtx.save();
+        tempCtx.filter = 'blur(' + radius + 'px)';
+        tempCtx.drawImage(canvas, sx, sy, pw, ph, 0, 0, pw, ph);
+        tempCtx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.drawImage(tempCanvas, sx, sy);
+        ctx.restore();
+      }
+
+      function updateStatusBar() {
+        const suffix = state.isDemo ? ' (Sample)' : '';
+        dimStatus.textContent = canvas.width + ' × ' + canvas.height + ' px' + suffix;
+        const n = state.regions.length;
+        regionStatus.textContent = n + (n === 1 ? ' redaction' : ' redactions');
+        exifStatus.textContent = '✓ ' + state.metadataNote;
+        undoBtn.disabled = n === 0;
+        clearBtn.disabled = n === 0;
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('[data-nav-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.navMode === mode);
+        });
+
+        if (mode === 'blackout') {
+          intensityWrap.style.display = 'none';
+          swatchWrap.classList.add('visible');
+        } else {
+          intensityWrap.style.display = 'inline-flex';
+          swatchWrap.classList.remove('visible');
+          intensityLabel.textContent = mode === 'blur' ? 'Blur' : 'Block';
+          intensityRange.min = mode === 'blur' ? '4' : '8';
+          intensityRange.max = mode === 'blur' ? '36' : '48';
+          intensityVal.textContent = state.intensity + 'px';
+        }
+      }
+
+      // Pointer coordinates mapped to intrinsic canvas pixels
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (e.clientX - rect.left) * scaleX)),
+          y: Math.max(0, Math.min(canvas.height, (e.clientY - rect.top) * scaleY))
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasPoint(e);
+        state.dragging = true;
+        state.startX = pt.x;
+        state.startY = pt.y;
+        state.currentRect = { x: pt.x, y: pt.y, w: 0, h: 0 };
+        demoHint.classList.add('hidden');
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        const pt = getCanvasPoint(e);
+        state.currentRect = {
+          x: Math.min(state.startX, pt.x),
+          y: Math.min(state.startY, pt.y),
+          w: Math.abs(pt.x - state.startX),
+          h: Math.abs(pt.y - state.startY)
+        };
+        render();
+      });
+
+      function finishDrag() {
+        if (!state.dragging) return;
+        state.dragging = false;
+        if (state.currentRect && state.currentRect.w >= 4 && state.currentRect.h >= 4) {
+          state.regions.push({
+            x: state.currentRect.x,
+            y: state.currentRect.y,
+            w: state.currentRect.w,
+            h: state.currentRect.h,
+            mode: state.mode,
+            intensity: state.intensity,
+            color: state.solidColor
+          });
+        }
+        state.currentRect = null;
+        render();
+        updateStatusBar();
+      }
+
+      canvas.addEventListener('pointerup', finishDrag);
+      canvas.addEventListener('pointercancel', finishDrag);
+
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      // Header & footer mode shortcuts
+      document.querySelectorAll('[data-nav-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setMode(btn.dataset.navMode);
+          document.getElementById('workbench').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-footer-mode]').forEach(link => {
+        link.addEventListener('click', () => {
+          setMode(link.dataset.footerMode);
+        });
+      });
+
+      // Strength slider
+      intensityRange.addEventListener('input', () => {
+        state.intensity = Number(intensityRange.value);
+        intensityVal.textContent = state.intensity + 'px';
+      });
+
+      // Solid fill swatches
+      document.querySelectorAll('.swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          state.solidColor = sw.dataset.color;
+          document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === sw));
+        });
+      });
+
+      // Upload & Drag-and-Drop
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      exifActionBtn.addEventListener('click', () => {
+        document.getElementById('workbench').scrollIntoView({ behavior: 'smooth' });
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadImageFile(e.target.files[0]);
+          fileInput.value = '';
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('drag-over');
+        });
+      });
+      dropZone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadImageFile(file);
+      });
+
+      // Undo, Clear, Demo
+      function undoRegion() {
+        if (state.regions.length === 0) return;
+        state.regions.pop();
+        render();
+        updateStatusBar();
+      }
+      undoBtn.addEventListener('click', undoRegion);
+
+      clearBtn.addEventListener('click', () => {
+        if (state.regions.length === 0) return;
+        state.regions = [];
+        render();
+        updateStatusBar();
+        showToast('Cleared all redactions');
+      });
+
+      demoBtn.addEventListener('click', () => {
+        loadDemoScreenshot();
+        showToast('Sample screenshot restored');
+      });
+
+      // Export: Copy PNG (EXIF stripped)
+      async function copyRedactedPng() {
+        try {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('Blob generation failed');
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('Copied clean PNG to clipboard (EXIF stripped)');
+          } else {
+            downloadRedactedPng();
+            showToast('Clipboard image API unavailable — downloaded PNG instead');
+          }
+        } catch (err) {
+          showToast('Clipboard permission blocked — click Download instead');
+        }
+      }
+
+      // Export: Download PNG (EXIF stripped)
+      function downloadRedactedPng() {
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (state.sourceName || 'screenshot-redacted') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Downloaded clean PNG (EXIF stripped)');
+        }, 'image/png');
+      }
+
+      copyBtn.addEventListener('click', copyRedactedPng);
+      downloadBtn.addEventListener('click', downloadRedactedPng);
+
+      // Global Paste (Ctrl+V / Cmd+V)
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (file) loadImageFile(file);
+            return;
+          }
+        }
+      });
+
+      // Global Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undoRegion();
+          return;
+        }
+        if (mod && e.key.toLowerCase() === 'c') {
+          const sel = window.getSelection();
+          if (!sel || sel.toString().length === 0) {
+            e.preventDefault();
+            copyRedactedPng();
+          }
+          return;
+        }
+        if (!mod && !e.altKey) {
+          if (e.key === '1') setMode('blur');
+          else if (e.key === '2') setMode('pixelate');
+          else if (e.key === '3') setMode('blackout');
+        }
+      });
+
+      // Initialize
+      setMode('blur');
+      loadDemoScreenshot();
+    })();
+  </script>
+</body>
+</html>
